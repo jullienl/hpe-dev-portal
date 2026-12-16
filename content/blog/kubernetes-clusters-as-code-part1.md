@@ -7,7 +7,14 @@ tags:
   - hpe-greenlake
   - devops
   - terraform
-  - open source
+  - opensource
+  - hpe-greenlake-for-private-cloud-enterprise
+  - developer
+  - hpe-greenlake-for-private-cloud-enterprise-containers
+  - containers-service
+  - devops
+  - sre
+  - site-reliability-engineer
 ---
 ## Getting started
 

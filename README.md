@@ -4,11 +4,11 @@
   HPE Dev Portal
 </h1>
 
-Kick off your project with this blog boilerplate. This starter ships with the main Gatsby configuration files you might need to get up and running blazing fast with the blazing fast app generator for React.
+Kick off your project with this blog boilerplate. This starter ships with the main Gatsby configuration files you might need to get up and running blazing fast with the blazing fast app generator for React
 
 _Have another more specific idea? You may want to check out our vibrant collection of [official and community-created starters](https://www.gatsbyjs.org/docs/gatsby-starters/)._
 
-## Commands
+## Commands 
 1.  **Start developing.**
 
     Navigate into your new site’s directory and start it up to run the gatsby project on development mode
@@ -28,6 +28,32 @@ _Have another more specific idea? You may want to check out our vibrant collecti
     _Note: You'll also see a second link: _`http://localhost:8000/___graphql`_. This is a tool you can use to experiment with querying your data. Learn more about using this tool in the [Gatsby tutorial](https://www.gatsbyjs.org/tutorial/part-five/#introducing-graphiql)._
 
     Open the `my-blog-starter` directory in your code editor of choice and edit `src/pages/index.js`. Save your changes and the browser will update in real time!
+
+## Platform resource tiles
+
+In platform pages, use two or more consecutive bullet links with explicit
+`guide`, `docs`, `faq`, or `video` tags to display a resource tile group:
+
+```markdown
+* [guide] [Getting started](https://example.com/getting-started)
+* [docs] [API reference](https://example.com/api)
+* [video] [Video walkthrough](https://example.com/video) Watch a hands-on demo.
+```
+
+Every eligible tagged group renders as tiles in its original position, retaining
+the link titles, including groups in the introduction before the first heading.
+Untagged introduction lists remain Markdown.
+Separate groups with headings or paragraphs separated by blank
+lines. Single-link lists remain Markdown.
+Tagged links can include a description after the URL on the same line, with
+additional description text on subsequent lines.
+
+The `video` tag uses the CirclePlay icon. Video categories must be explicitly
+tagged; video titles and URLs are not automatically classified as videos.
+
+Pages without eligible tagged groups retain the existing behavior: only the
+untagged group with the most recognized documentation, guide, or FAQ links
+becomes tiles. When tagged groups exist, other untagged lists remain Markdown.
 
 ## 🧐 What's inside?
 

@@ -2,8 +2,8 @@
 title: Deep Learning Model Training – A First-Time User’s Experience with
   Determined – Part 2
 date: 2022-05-03T13:51:27.971Z
-featuredBlog: true
-priority: 5
+featuredBlog: false
+priority: 8
 author: Denis Choukroun
 authorimage: https://gravatar.com/avatar/f66dd9562c53567466149af06ae9d4f1?s=192
 thumbnailimage: /img/detai-high-levl-architecture-thumbnail-v2.png
@@ -17,6 +17,7 @@ tags:
   - data-ml-engineer
   - machine-learning
   - developer
+  - hpe-machine-learning-development-environment
 ---
 Determined is an open-source training platform that aims to simplify deep learning (DL) model development and experimentation for data science teams by providing tools like distributing training, automatic model tuning, GPU resource management, and automatic experiment tracking.
 

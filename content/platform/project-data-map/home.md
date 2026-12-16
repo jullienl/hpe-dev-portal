@@ -6,8 +6,17 @@ description: A collaborative service platform for data publishing, subscription,
   gain the best insights for your business.
 image: /img/platforms/hpe-element.png
 width: large
-priority: 1
-active: true
+priority: 4
+active: false
+quickLinks:
+  - label: 'Features'
+    url: '#features'
+  - label: 'Resources'
+    url: '#resources'
+  - label: 'Collaborations'
+    url: '#collaborations'
+  - label: 'Workshops'
+    url: '#workshops-on-demand'
 tags:
   - project-data-map
 ---
@@ -109,4 +118,6 @@ Take advantage of our free, Jupyter-Notebook based Workshops-on-Demand available
 
 
 Join the [HPE Developer Community Slack Workspace](https://slack.hpedev.io/) and start a discussion in our [#HPEDataMap](https://hpedev.slack.com/archives/C03LU2V1CSJ) channel.
+
+
 

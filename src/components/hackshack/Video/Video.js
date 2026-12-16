@@ -54,6 +54,15 @@ const Video = ({
       proxy: 'hackshack',
     });
   };
+  const handlechange = (e) => {
+    const { name, value, type, checked } = e.target || '';
+    const inputvalue= (type==='checkbox') ? checked : value ;
+    setFormData({
+      ...formData,
+      [name]:inputvalue,
+    });
+  };
+
   const size = useContext(ResponsiveContext);
   const optionsLarge = { width: '640px', height: '380px' };
   const optionsSmall = {
@@ -65,11 +74,13 @@ const Video = ({
   };
   return (
     <Box>
+    <Box style={{ position: 'relative', width: '640px', height: '360px' }}>
       <ReactPlayer
         controls
         url={videolink}
         playing={autoplay}
-        style={size === 'small' ? optionsSmall : optionsLarge}
+        width="100%"
+        height="100%"
         onEnded={() => {
           if (current >= replaysLength - 1) {
             setCurrent(0);
@@ -78,6 +89,20 @@ const Video = ({
           }
         }}
       />
+      <div
+        onClick={() => window.open(videolink, '_blank')}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          zIndex: 1,
+          cursor: 'pointer',
+          backgroundColor: 'rgba(0, 0, 0, 0)',
+        }}
+      />
+    </Box>
       <Box fill="horizontal" border={{ side: 'bottom' }}>
         <Box direction="column">
           <Box direction="column">
@@ -129,7 +154,7 @@ const Video = ({
             <SignupLayer
               formData={formData}
               reset={resetFormData}
-              setFormData={setFormData}
+              setFormData={handlechange}
               setLayer={setSignupLayer}
               setSuccess={setSuccessLayer}
               title={title}

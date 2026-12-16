@@ -1,3 +1,6 @@
+/* eslint-disable max-len */
+/* eslint-disable react/jsx-no-comment-textnodes */
+/* eslint-disable react/prop-types */
 import React from 'react';
 import { Location } from '@reach/router';
 import styled from 'styled-components';
@@ -5,7 +8,7 @@ import PropTypes from 'prop-types';
 import { graphql } from 'gatsby';
 import { Box, Heading, Text, Avatar } from 'grommet';
 import { FormPreviousLink } from 'grommet-icons';
-import remark from 'remark';
+import {remark} from 'remark';
 import strip from 'strip-markdown';
 
 import {
@@ -20,6 +23,8 @@ import {
   SectionHeader,
   ResponsiveGrid,
 } from '../components';
+import { headingStyles } from '../components/Markdown/Markdown';
+import { bodyTextStyles } from '../components/Markdown';
 import { useSiteMetadata } from '../hooks/use-site-metadata';
 
 // Remove padding or margin from first markdown element.
@@ -45,7 +50,6 @@ const rows = {
   large: ['auto'],
   xlarge: ['auto'],
 };
-
 const findThumbnailImage = (thumbnailimage) => {
   if (thumbnailimage) {
     const imageURL = thumbnailimage.includes('https://')
@@ -77,7 +81,7 @@ const stripDescription = (markdown) => {
     .process(markdown, (err, file) => {
       text = file.contents;
     });
-  return text.trim();
+  return text?.trim();
 };
 
 function BlogPostTemplate({ data }) {
@@ -100,6 +104,28 @@ function BlogPostTemplate({ data }) {
     authorimage,
     thumbnailimage,
   } = post.frontmatter;
+  const ids = [];
+  const node = [];
+  let count = 0;
+  tags?.forEach((tag) => {
+    blogsByTags?.forEach((n) => {
+      if (
+        n.node.frontmatter.tags.includes(tag) &&
+        count < 8 &&
+        !ids.includes(n.node.id) &&
+        post.id !== n.node.id &&
+        n.node.frontmatter.authorimage &&
+        n.node.frontmatter.author
+      ) {
+        count += 1;
+        ids.push(n.node.id);
+        node.push(n.node);
+      }
+    });
+  });
+  const blogCards = ids.map((item, i) => (
+    <BlogCard key={item} node={node[i]} />
+  ));
 
   return (
     <Layout title={siteTitle}>
@@ -120,11 +146,11 @@ function BlogPostTemplate({ data }) {
           </Box>
           <Content gap="large" margin={{ vertical: 'large', right: '74px' }}>
             <Box gap="small">
-              <Text size="xlarge" weight={500}>
-                {author}
-              </Text>
-              <Heading margin="none">{title}</Heading>
-              <Text size="xlarge">{dateFormat.format(new Date(date))}</Text>
+              <Text style={bodyTextStyles}>{author}</Text>
+              <Heading level={1} margin="none" style={headingStyles[1]}>
+                {title}
+              </Heading>
+              <Text style={bodyTextStyles}>{dateFormat.format(new Date(date))}</Text>
               <Location>
                 {({ location }) => {
                   return (
@@ -161,13 +187,15 @@ function BlogPostTemplate({ data }) {
             )}
             <SectionHeader title="Related" color="border">
               <ResponsiveGrid gap="large" rows={rows} columns={columns}>
-                {blogsByTags.map((blogPost) =>
+                {/* {blogsByTags.map((blogPost) =>
                   blogPost.url !== '/' &&
                   (blogPost.node.frontmatter.authorimage ||
                     blogPost.node.frontmatter.author) ? (
+
                     <BlogCard key={blogPost.node.id} node={blogPost.node} />
                   ) : undefined,
-                )}
+                )} */}
+                {blogCards}
               </ResponsiveGrid>
             </SectionHeader>
           </Content>
@@ -241,7 +269,7 @@ export const pageQuery = graphql`
     }
     post: markdownRemark(fields: { slug: { eq: $slug } }) {
       id
-      excerpt(format: MARKDOWN, pruneLength: 160)
+      excerpt(pruneLength: 160)
       html
       rawMarkdownBody
       frontmatter {
@@ -258,10 +286,8 @@ export const pageQuery = graphql`
     blogsByTags: allMarkdownRemark(
       filter: {
         fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { regex: $tagRE } }
+        frontmatter: { tags: { regex: $tagRE }, disable: { ne: true } }
       }
-      sort: { fields: [frontmatter___priority], order: ASC }
-      limit: 8
     ) {
       edges {
         node {
@@ -270,7 +296,7 @@ export const pageQuery = graphql`
             slug
             sourceInstanceName
           }
-          excerpt(format: MARKDOWN)
+          excerpt
           frontmatter {
             title
             date
@@ -278,6 +304,8 @@ export const pageQuery = graphql`
             tags
             authorimage
             thumbnailimage
+            disable
+            externalLink
           }
           rawMarkdownBody
         }

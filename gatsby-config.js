@@ -1,5 +1,5 @@
-const remark = require('remark');
-const strip = require('strip-markdown');
+const remark = import('remark');
+const strip = import('strip-markdown');
 require('dotenv').config({
   path: `.env.${process.env.NODE_ENV}`,
 });
@@ -8,17 +8,23 @@ const lunrHighlightPlugin = () => (builder) => {
   builder.metadataWhitelist.push('position');
 };
 
-const stripMarkdown = (markdown) => {
-  let text = markdown;
-  remark()
-    .use(strip)
-    .process(markdown, (err, file) => {
-      text = file.contents;
-    });
-  return text;
+const stripMarkdown = async (markdown) => {
+  // let text = markdown;
+  // remark.then(r => {
+  //   r.remark().use(strip).process(markdown, (err, file) => {
+  //     text = file.contents;
+  //   });
+  // });
+  // return text;
+  const markedup = await (await remark).remark().use(strip).process(markdown);
+  return markedup.contents;
 };
 
-const paginatedCollection = (name, tag) => {
+const paginatedCollection = (
+  name,
+  tag,
+  frontmatterFilter = `tags: {eq: "${tag}"}`,
+) => {
   return {
     resolve: 'gatsby-plugin-paginated-collection',
     options: {
@@ -27,8 +33,8 @@ const paginatedCollection = (name, tag) => {
       query: `
       {
         allMarkdownRemark(filter: {fields: {sourceInstanceName: {eq: "blog"}
-      }, frontmatter: {disable:{ne: true},tags: {eq: "${tag}"}}},
-        sort: {fields: [frontmatter___date], order: DESC}) {
+      }, frontmatter: {disable:{ne: true},${frontmatterFilter}}},
+        sort: {frontmatter: {date: DESC}}) {
           nodes {
             id
             fields {
@@ -42,6 +48,7 @@ const paginatedCollection = (name, tag) => {
               author
               tags
               authorimage
+              externalLink
             }
             excerpt
           }
@@ -57,6 +64,7 @@ const paginatedCollection = (name, tag) => {
           author: node.frontmatter.author,
           tags: node.frontmatter.tags,
           authorimage: node.frontmatter.authorimage,
+          externalLink: node.frontmatter.externalLink,
           fields: {
             slug: node.fields.slug,
             sourceInstanceName: node.fields.sourceInstanceName,
@@ -81,7 +89,7 @@ module.exports = {
       resolve: 'gatsby-plugin-styled-components',
     },
     {
-      resolve: 'gatsby-plugin-netlify-cms',
+      resolve: 'gatsby-plugin-decap-cms',
       options: {
         modulePath: `${__dirname}/src/cms/cms.js`,
       },
@@ -112,6 +120,13 @@ module.exports = {
       options: {
         path: `${__dirname}/content/opensource`,
         name: 'opensource',
+      },
+    },
+    {
+      resolve: 'gatsby-source-filesystem',
+      options: {
+        path: `${__dirname}/content/greenlake`,
+        name: 'greenlake',
       },
     },
     {
@@ -152,6 +167,13 @@ module.exports = {
     {
       resolve: 'gatsby-source-filesystem',
       options: {
+        path: `${__dirname}/content/featuredcards`,
+        name: 'featuredcards',
+      },
+    },
+    {
+      resolve: 'gatsby-source-filesystem',
+      options: {
         path: `${__dirname}/content/skillup`,
         name: 'skillup',
       },
@@ -161,6 +183,13 @@ module.exports = {
       options: {
         path: `${__dirname}/content/assets`,
         name: 'assets',
+      },
+    },
+    {
+      resolve: 'gatsby-source-filesystem',
+      options: {
+        path: `${__dirname}/content/topic`,
+        name: 'topic',
       },
     },
     {
@@ -206,6 +235,13 @@ module.exports = {
       },
     },
     {
+      resolve: 'gatsby-source-filesystem',
+      options: {
+        path: `${__dirname}/content/video`,
+        name: 'video',
+      },
+    },
+    {
       resolve: 'gatsby-transformer-remark',
       options: {
         plugins: [
@@ -221,39 +257,85 @@ module.exports = {
               wrapperStyle: 'margin-bottom: 1.0725rem',
             },
           },
-          'gatsby-remark-copy-linked-files',
+          'gatsby-remark-autolink-headers',
           'gatsby-plugin-catch-links',
+          'gatsby-remark-copy-linked-files',
         ],
       },
     },
     'gatsby-transformer-sharp',
     'gatsby-plugin-sharp',
+    // {
+    //   resolve: 'gatsby-plugin-adobe-launch-hpe',
+    //   options: {
+    //     trackingIds: [
+    //     'G-45LYYFDK5J', // Google Analytics / GA
+    //     ],
+    //     pluginConfig: {
+    //       // Puts tracking script in the head instead of the body
+    //       head: true,
+    //     },
+    //   },
+    // },
+    // {
+    //   resolve: 'gatsby-plugin-adobe-launch-hpe',
+    //   options: {
+    //     pluginConfig: {
+    //       analyticsScript:
+    //         'https://www.hpe.com/global/metrics/easy/basic_measurement.js',
+    //     },
+    //     events: {
+    //       onRouteUpdate: 'ANALYTICS.PAGEVIEW',
+    //     },
+    //     breadCrumbs: {
+    //       countryCode: 'us',
+    //       languageCode: 'en',
+    //       siteSection: 'non-aem:developer',
+    //       pageLevel: 'main',
+    //     },
+    //   },
+    // },
     {
-      resolve: 'gatsby-plugin-google-analytics',
+      resolve: 'gatsby-plugin-feed',
       options: {
-        trackingId: 'UA-108944070-6',
-        head: true,
+        feeds: [
+          {
+            serialize: ({ query: { site, allMarkdownRemark } }) => {
+              return allMarkdownRemark.nodes.map((node) => {
+                return Object.assign({}, node.frontmatter, {
+                  description: node.excerpt,
+                  date: node.frontmatter.date,
+                  url: site.siteMetadata.siteUrl + node.fields.slug,
+                  guid: site.siteMetadata.siteUrl + node.fields.slug,
+                  custom_elements: [{ 'content:encoded': node.html }],
+                });
+              });
+            },
+            query: `
+              {
+                allMarkdownRemark(
+                  sort: {frontmatter: {date: DESC}}
+                ) {
+                  nodes {
+                    excerpt
+                    html
+                    fields {
+                      slug
+                    }
+                    frontmatter {
+                      title
+                      date
+                    }
+                  }
+                }
+              }
+            `,
+            output: '/rss.xml',
+            title: "Your Site's RSS Feed",
+          },
+        ],
       },
     },
-    {
-      resolve: 'gatsby-plugin-adobe-launch-hpe',
-      options: {
-        pluginConfig: {
-          analyticsScript:
-            'https://www.hpe.com/global/metrics/easy/basic_measurement.js',
-        },
-        events: {
-          onRouteUpdate: 'ANALYTICS.PAGEVIEW',
-        },
-        breadCrumbs: {
-          countryCode: 'us',
-          languageCode: 'en',
-          siteSection: 'non-aem:developer',
-          pageLevel: 'main',
-        },
-      },
-    },
-    'gatsby-plugin-feed',
     {
       resolve: 'gatsby-plugin-manifest',
       options: {
@@ -282,8 +364,8 @@ module.exports = {
         query: `
         {
           allMarkdownRemark(filter: {fields: {sourceInstanceName: {eq: "blog"}
-        }, frontmatter: {disable:{ne: true},featuredBlog: {ne: true}}},
-          sort: {fields: [frontmatter___date], order: DESC}) {
+        }, frontmatter: {disable:{ne: true}}},
+          sort: {frontmatter: {date: DESC}}) {
             nodes {
               id
               fields {
@@ -297,6 +379,7 @@ module.exports = {
                 author
                 tags
                 authorimage
+                externalLink
               }
               excerpt
             }
@@ -312,6 +395,7 @@ module.exports = {
             author: node.frontmatter.author,
             tags: node.frontmatter.tags,
             authorimage: node.frontmatter.authorimage,
+            externalLink: node.frontmatter.externalLink,
             fields: {
               slug: node.fields.slug,
               sourceInstanceName: node.fields.sourceInstanceName,
@@ -333,6 +417,8 @@ module.exports = {
           "spiffe-and-spire-projects", 
           "hpe-ezmeral-data-fabric", 
           "hpe-greenlake", 
+          "ai",
+          "AI",
           "chapel", 
           "grommet", 
           "hpe-alletra",
@@ -347,10 +433,15 @@ module.exports = {
           "iLOrest",
           "ilo-restful-api",
           "Redfish",
-          "hpe-ezmeral"
-          "data-services-cloud-console"
-          "determined-ai"
-          ]}}}, sort: {fields: [frontmatter___date], order: DESC}) {
+          "hpe-ezmeral",
+          "determined-ai",
+          "cray",
+          "swarm-learning",
+          "dragonhpc",
+          "hpe-nonstop",
+          "hpe-opsramp",
+          "morpheus"
+          ]}}}, sort: {frontmatter: {date: DESC}}) {
             nodes {
               id
               fields {
@@ -364,6 +455,7 @@ module.exports = {
                 author
                 tags
                 authorimage
+                externalLink
               }
               excerpt
             }
@@ -379,6 +471,7 @@ module.exports = {
             author: node.frontmatter.author,
             tags: node.frontmatter.tags,
             authorimage: node.frontmatter.authorimage,
+            externalLink: node.frontmatter.externalLink,
             fields: {
               slug: node.fields.slug,
               sourceInstanceName: node.fields.sourceInstanceName,
@@ -389,8 +482,9 @@ module.exports = {
     paginatedCollection('opensource-blog-posts', 'opensource'),
     paginatedCollection('ezmeral-blog-posts', 'hpe-ezmeral'),
     paginatedCollection('spiffe-blog-posts', 'spiffe-and-spire-projects'),
-    paginatedCollection('data-fabric-posts', 'hpe-ezmeral-data-fabric'),
     paginatedCollection('greenlake-posts', 'hpe-greenlake'),
+    paginatedCollection('ai-posts', null, 'tags: {regex: "/^ai$/i"}'),
+    paginatedCollection('featured-posts', null, 'featuredBlog: {eq: true}'),
     paginatedCollection('chapel-posts', 'chapel'),
     paginatedCollection('grommet-posts', 'grommet'),
     paginatedCollection('alletra-posts', 'hpe-alletra'),
@@ -402,14 +496,19 @@ module.exports = {
     // paginatedCollection('zerto-posts', 'zerto'),
     paginatedCollection('aruba-posts', 'aruba'),
     paginatedCollection('simplivity-posts', 'hpe-simplivity'),
-    // paginatedCollection('smartsim-posts', 'smartsim'),
+    paginatedCollection('smartsim-posts', 'SmartSim'),
     paginatedCollection('oneview-posts', 'hpe-oneview'),
     paginatedCollection(
       'oneview-dashboard-posts',
       'hpe-oneview-global-dashboard',
     ),
     paginatedCollection('determined-ai-posts', 'determined-ai'),
-    paginatedCollection('dscc-posts', 'data-services-cloud-console'),
+    paginatedCollection('cray-posts', 'cray'),
+    paginatedCollection('swarm-posts', 'swarm-learning'),
+    paginatedCollection('dragonhpc-posts', 'dragonhpc'),
+    paginatedCollection('hpe-nonstop-posts', 'hpe-nonstop'),
+    paginatedCollection('hpe-opsramp-posts', 'hpe-opsramp'),
+    paginatedCollection('morpheus-posts', 'morpheus'),
     {
       resolve: 'gatsby-plugin-paginated-collection',
       options: {
@@ -424,7 +523,7 @@ module.exports = {
               "ilorest",
               "iLOrest",
               "ilo-restful-api" 
-              ]}}}, sort: {fields: [frontmatter___date], order: DESC}) {
+              ]}}}, sort: {frontmatter: {date: DESC}}) {
               nodes {
                 id
                 fields {
@@ -438,6 +537,7 @@ module.exports = {
                   author
                   tags
                   authorimage
+                  externalLink
                 }
                 excerpt
               }
@@ -453,6 +553,7 @@ module.exports = {
             author: node.frontmatter.author,
             tags: node.frontmatter.tags,
             authorimage: node.frontmatter.authorimage,
+            externalLink: node.frontmatter.externalLink,
             fields: {
               slug: node.fields.slug,
               sourceInstanceName: node.fields.sourceInstanceName,
@@ -472,8 +573,9 @@ module.exports = {
           { name: 'path', store: true },
           { name: 'sourceInstanceName', store: true },
           { name: 'author', store: true },
+          { name: 'externalLink', store: true },
         ],
-        filterNodes: (node) => !!node.frontmatter,
+        filterNodes: (node) => !!node.frontmatter && !!node.fields,
         // How to resolve each field's value for a supported node type
         resolvers: {
           // For any node of type MarkdownRemark, list how to resolve the
@@ -494,6 +596,7 @@ module.exports = {
                   )}`,
             sourceInstanceName: (node) => node.fields.sourceInstanceName,
             author: (node) => node.frontmatter.author,
+            externalLink: (node) => node.frontmatter.externalLink,
           },
         },
       },

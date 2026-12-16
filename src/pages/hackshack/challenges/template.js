@@ -5,7 +5,6 @@ import axios from 'axios';
 import PropTypes from 'prop-types';
 import { Layout, ScheduleCard, CardGrid } from '../../../components/hackshack';
 import { MainTitle } from '../../../components/hackshack/StyledComponents';
-import AuthService from '../../../services/auth.service';
 import { SEO } from '../../../components';
 
 const renderScheduleCard = (workshop, i) => (
@@ -33,63 +32,39 @@ const renderScheduleCard = (workshop, i) => (
 );
 
 const Challenge = (props) => {
-  const { GATSBY_WORKSHOPCHALLENGE_API_ENDPOINT } = process.env;
-  const getWorkshopsApi = `${GATSBY_WORKSHOPCHALLENGE_API_ENDPOINT}/api/workshops?active=true`;
-  const [workshops, setworkshops] = useState([]);
+  const getWorkshopsApi = `${process.env.GATSBY_WORKSHOPCHALLENGE_API_ENDPOINT}/api/workshops?active=true`;
+  const [workshops, setWorkshops] = useState([]);
   const [error, setError] = useState('');
   const arr = [];
   const [index, setIndex] = useState(0);
   const onActive = (nextIndex) => setIndex(nextIndex);
 
   useEffect(() => {
-    const getToken = () => {
-      AuthService.login().then(
-        () => {
-          /* eslint-disable no-use-before-define */
-          getWorkshops(AuthService.getCurrentUser().accessToken);
-          /* eslint-enable no-use-before-define */
-        },
-        (err) => {
-          console.log('Error: ', err);
-          setError(
-            'Oops..something went wrong. The HPE Developer team is addressing the problem. Please try again later!',
-          );
-        },
-      );
-    };
-
-    const getWorkshops = (token) => {
+    const getWorkshops = () => {
       axios({
         method: 'GET',
         url: getWorkshopsApi,
-        headers: { 'x-access-token': token },
       })
         .then((response) => {
-          console.log('response ++++', response.data.length);
           // Map created
           response.data.forEach((workshop) => {
             if (workshop.sessionType === 'Coding Challenge')
               arr.push({ ...workshop });
           });
-          console.log('challenges ++++', arr.length, arr);
           if (arr.length <= 0)
             setError(
               'There are currently no challenges in progress. Stay tuned!',
             );
-          setworkshops(arr);
+          setWorkshops(arr);
         })
         .catch((err) => {
-          if (err.response.status === 401) {
-            AuthService.login().then(() => getToken());
-          } else {
-            console.log('catch error', err);
-            setError(
-              'Oops..something went wrong. The HPE Developer team is addressing the problem. Please try again later!',
-            );
-          }
+          console.log('catch error', err);
+          setError(
+            'Oops..something went wrong. The HPE Developer team is addressing the problem. Please try again later!',
+          );
         });
     };
-    getToken();
+    getWorkshops();
     // eslint-disable-next-line
   }, []);
 
@@ -98,12 +73,16 @@ const Challenge = (props) => {
   return (
     <Layout background="/img/hackshack/BackgroundImages/schedule-background.png">
       <SEO title={title} description={description} image={badgeImg} />
-      <MainTitle>
-        <Heading color="text-strong" margin={{ top: 'none', bottom: 'small' }}>
-          Challenges
-        </Heading>
-      </MainTitle>
-      {/* <Text
+      <Box style={{ minHeight: 'calc(100vh - 345px)' }}>
+        <MainTitle>
+          <Heading
+            color="text-strong"
+            margin={{ top: 'none', bottom: 'small' }}
+          >
+            Challenges
+          </Heading>
+        </MainTitle>
+        {/* <Text
         color="text-strong"
         weight="bold"
         margin={{ top: 'none', bottom: 'small' }}
@@ -130,45 +109,47 @@ const Challenge = (props) => {
         </Anchor>
         .
       </Text> */}
-      {/* {console.log('replays in tabs ', workshops)} */}
-      {workshops.length > 0 ? (
-        <Tabs activeIndex={index} onActive={onActive} justify="start">
-          <Tab title="All">
-            <CardGrid pad={{ top: 'medium' }} key="all">
-              {workshops.map((workshop, i) => renderScheduleCard(workshop, i))}
-            </CardGrid>
-          </Tab>
-          <Tab title="Open Source Advocate">
-            <CardGrid pad={{ top: 'medium' }} key="os">
-              {workshops.map(
-                (workshop, i) =>
-                  workshop.category &&
-                  workshop.category.includes('open source') &&
+        {/* {console.log('replays in tabs ', workshops)} */}
+        {workshops.length > 0 ? (
+          <Tabs activeIndex={index} onActive={onActive} justify="start">
+            <Tab title="All">
+              <CardGrid pad={{ top: 'medium' }} key="all">
+                {workshops.map((workshop, i) =>
                   renderScheduleCard(workshop, i),
-              )}
-            </CardGrid>
-          </Tab>
-          <Tab title="ML Engineer">
-            <CardGrid pad={{ top: 'medium' }} key="ifa">
-              {workshops.map(
-                (workshop, i) =>
-                  workshop.category &&
-                  workshop.category.includes('ml engineer') &&
-                  renderScheduleCard(workshop, i),
-              )}
-            </CardGrid>
-          </Tab>
-          <Tab title="Cloud Architect">
-            <CardGrid pad={{ top: 'medium' }} key="hpee">
-              {workshops.map(
-                (workshop, i) =>
-                  workshop.category &&
-                  workshop.category.includes('cloud architect') &&
-                  renderScheduleCard(workshop, i),
-              )}
-            </CardGrid>
-          </Tab>
-          {/* <Tab title="Data-Driven Developer">
+                )}
+              </CardGrid>
+            </Tab>
+            <Tab title="Open Source Advocate">
+              <CardGrid pad={{ top: 'medium' }} key="os">
+                {workshops.map(
+                  (workshop, i) =>
+                    workshop.category &&
+                    workshop.category.includes('open source') &&
+                    renderScheduleCard(workshop, i),
+                )}
+              </CardGrid>
+            </Tab>
+            <Tab title="ML Engineer">
+              <CardGrid pad={{ top: 'medium' }} key="ifa">
+                {workshops.map(
+                  (workshop, i) =>
+                    workshop.category &&
+                    workshop.category.includes('ml engineer') &&
+                    renderScheduleCard(workshop, i),
+                )}
+              </CardGrid>
+            </Tab>
+            <Tab title="Cloud Architect">
+              <CardGrid pad={{ top: 'medium' }} key="hpee">
+                {workshops.map(
+                  (workshop, i) =>
+                    workshop.category &&
+                    workshop.category.includes('cloud architect') &&
+                    renderScheduleCard(workshop, i),
+                )}
+              </CardGrid>
+            </Tab>
+            {/* <Tab title="Data-Driven Developer">
             <CardGrid pad={{ top: 'medium' }} key="os">
               {workshops.map(
                 (workshop, i) =>
@@ -178,50 +159,51 @@ const Challenge = (props) => {
               )}
             </CardGrid>
           </Tab> */}
-          <Tab title="Developer">
-            <CardGrid pad={{ top: 'medium' }} key="os">
-              {workshops.map(
-                (workshop, i) =>
-                  workshop.category &&
-                  workshop.category.includes('developer') &&
-                  renderScheduleCard(workshop, i),
-              )}
-            </CardGrid>
-          </Tab>
-          <Tab title="Data Scientist">
-            <CardGrid pad={{ top: 'medium' }} key="os">
-              {workshops.map(
-                (workshop, i) =>
-                  workshop.category &&
-                  workshop.category.includes('data scientist') &&
-                  renderScheduleCard(workshop, i),
-              )}
-            </CardGrid>
-          </Tab>
-        </Tabs>
-      ) : (
-        <Box
-          pad="small"
-          justify="center"
-          margin={{ top: 'medium' }}
-          direction="column"
-          // background="status-critical"
-        >
-          {error ? (
-            <>
-              <Text size="large" color="status-critical" alignSelf="center">
-                {error}
-              </Text>
-              <Image
-                alt="gremlin rockin"
-                src="/img/hackshack/gremlin-rockin.svg"
-              />
-            </>
-          ) : (
-            <Box height="medium" />
-          )}
-        </Box>
-      )}
+            <Tab title="Developer">
+              <CardGrid pad={{ top: 'medium' }} key="os">
+                {workshops.map(
+                  (workshop, i) =>
+                    workshop.category &&
+                    workshop.category.includes('developer') &&
+                    renderScheduleCard(workshop, i),
+                )}
+              </CardGrid>
+            </Tab>
+            <Tab title="Data Scientist">
+              <CardGrid pad={{ top: 'medium' }} key="os">
+                {workshops.map(
+                  (workshop, i) =>
+                    workshop.category &&
+                    workshop.category.includes('data scientist') &&
+                    renderScheduleCard(workshop, i),
+                )}
+              </CardGrid>
+            </Tab>
+          </Tabs>
+        ) : (
+          <Box
+            pad="small"
+            justify="center"
+            margin={{ top: 'medium' }}
+            direction="column"
+            // background="status-critical"
+          >
+            {error ? (
+              <>
+                <Text size="large" color="status-critical" alignSelf="center">
+                  {error}
+                </Text>
+                <Image
+                  alt="gremlin rockin"
+                  src="/img/hackshack/gremlin-rockin.svg"
+                />
+              </>
+            ) : (
+              <Box height="medium" />
+            )}
+          </Box>
+        )}
+      </Box>
     </Layout>
   );
 };

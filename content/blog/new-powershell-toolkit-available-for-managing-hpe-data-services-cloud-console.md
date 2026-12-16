@@ -6,6 +6,10 @@ authorimage: /img/Avatar5.svg
 tags:
   - data-services-cloud-console
   - powershell
+  - developer
+  - hpe-greenlake-cloud-platform
+  - hpe-greenlake
+  - data-services-on-the-hpe-greenlake-platform
 ---
 Hewlett Packard Enterprise (HPE) recently introduced a new way to manage IT data storage resources: [Data Services Cloud Console](https://www.hpe.com/us/en/storage/data-services-cloud-console.html) (DSCC) which takes a cloud-based approach to running on-prem data storage infrastructure and offers [an innovative way ](https://www.storagereview.com/news/hpe-alletra-cloud-native-high-performance-storage)to meet the management challenges of modern IT workloads. While DSCC initially added a Storage-as-a-Service layer on top of the new [HPE Alletra storage arrays,](https://www.hpe.com/us/en/storage/alletra.html) the vision of DSCC goes well beyond this, encompassing a full range of data storage services, monitoring, planning and data protection.
 
@@ -172,3 +176,4 @@ With this information, you can replicate any call in either Python, CURL, or oth
 ## Get the free toolkit today to manage your storage like a pro
 
 The new HPE Data Services Cloud Console PowerShell Toolkit is a valuable innovation for managing the HPE Data Services Cloud Console. It leverages your familiarity with PowerShell to speed the management of HPE storage resources programmatically and at scale. You can download the toolkit for free [here](https://github.com/HewlettPackard/HPEDSCC-PowerShell-Toolkit) on GitHub.
+

@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import remark from 'remark';
+import styled from 'styled-components';
+import {remark} from 'remark';
 import strip from 'strip-markdown';
 import { navigate } from 'gatsby';
 import {
@@ -43,14 +44,24 @@ export const BlogCard = ({ node, ...rest }) => {
       {...rest}
       elevation="medium"
       wrap
-      onClick={
-        node.fields.slug && node.fields.sourceInstanceName
-          ? (e) => {
-              navigate(`/${node.fields.sourceInstanceName}${node.fields.slug}`);
-              setBlogPosition(e.nativeEvent.pageY - e.nativeEvent.clientY);
-            }
-          : undefined
-      }
+      onClick={(e) => {
+        console.log('open externalLink node', node);
+        if (node?.externalLink || node?.frontmatter?.externalLink) {
+          console.log('external open link window');
+          window.open(
+            `${
+              node?.externalLink != null
+                ? node?.externalLink
+                : node?.frontmatter?.externalLink
+            }`,
+            '_blank',
+          );
+        } else if (node.fields.slug && node.fields.sourceInstanceName) {
+          console.log('open within ');
+          navigate(`/${node.fields.sourceInstanceName}${node.fields.slug}`);
+          setBlogPosition(e.nativeEvent.pageY - e.nativeEvent.clientY);
+        }
+      }}
     >
       <Box gap="small">
         <Box align="start">
@@ -87,6 +98,7 @@ BlogCard.propTypes = {
       author: PropTypes.string,
       date: PropTypes.string,
       path: PropTypes.string,
+      externalLink: PropTypes.string,
     }),
     title: PropTypes.string,
     author: PropTypes.string,
@@ -104,12 +116,16 @@ export const FeaturedBlogCard = ({ node, ...rest }) => (
   <GrommetCard
     elevation="medium"
     {...rest}
-    onClick={
-      node.fields.slug && node.fields.sourceInstanceName
-        ? () =>
-            navigate(`/${node.fields.sourceInstanceName}${node.fields.slug}`)
-        : undefined
-    }
+    onClick={() => {
+      console.log('open featured externalLink node', node);
+      if (node?.frontmatter?.externalLink) {
+        console.log('external featured open link window');
+        window.open(`${node?.frontmatter?.externalLink}`, '_blank');
+      } else if (node.fields.slug && node.fields.sourceInstanceName) {
+        console.log('open within  featured');
+        navigate(`/${node.fields.sourceInstanceName}${node.fields.slug}`);
+      }
+    }}
   >
     {(node.frontmatter.category || node.frontmatter.tags) && (
       <CardHeader
@@ -168,16 +184,23 @@ export const FeaturedBlogCard = ({ node, ...rest }) => (
 
 FeaturedBlogCard.propTypes = BlogCard.propTypes;
 
+const SectionHeading = styled(Box)`
+  @media (max-width: 768px) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+`;
+
 export const SectionHeader = ({ color, title, children }) => {
   return (
     <Box flex={false} margin="medium">
-      <Box pad={{ horizontal: 'medium', vertical: 'small' }}>
+      <SectionHeading pad={{ horizontal: 'medium', vertical: 'small' }}>
         {title && (
           <Heading margin="none" level="2">
             {title}
           </Heading>
         )}
-      </Box>
+      </SectionHeading>
       <Box
         border={{ side: 'top', color, size: 'small' }}
         pad={{ top: 'small' }}

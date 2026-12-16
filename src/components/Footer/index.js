@@ -5,43 +5,25 @@ import { Box, Heading, Anchor } from 'grommet';
 import axios from 'axios';
 import { EmailCapture } from '../../containers';
 import Feedback from '../Feedback/index';
-import AuthService from '../../services/auth.service';
-
-const { GATSBY_WORKSHOPCHALLENGE_API_ENDPOINT } = process.env;
 
 export const Footer = () => {
   const [isSubmissionSuccess, setIsSubmissionSuccess] = useState(undefined);
   const sendEmail = (data) => {
     axios({
       method: 'POST',
-      url: `${GATSBY_WORKSHOPCHALLENGE_API_ENDPOINT}/api/email/send-feedback`,
-      headers: {
-        'x-access-token': AuthService.getCurrentUser().accessToken,
-      },
+      url: `${process.env.GATSBY_WORKSHOPCHALLENGE_API_ENDPOINT}/api/email/send-feedback`,
       data: {
         message: data.message,
         email: data.email,
         proxy: 'hackshack',
       },
     })
-      .then((response) => {
+      .then(() => {
         setIsSubmissionSuccess(true);
-        console.log('response', response);
-        if (response?.data?.status === 200) {
-          console.log('success');
-        } else {
-          console.log('failure');
-        }
       })
       .catch((err) => {
         setIsSubmissionSuccess(false);
-        if (err.response) {
-          if (err.response.status === 401) {
-            AuthService.login().then(() => sendEmail());
-          } else {
-            console.log('err', err);
-          }
-        }
+        console.log('err', err);
       });
   };
   return (
@@ -66,21 +48,21 @@ export const Footer = () => {
             <Box gap="small">
               <Anchor
                 align="start"
-                href="https://slack.hpedev.io/"
-                label="Slack Channel"
+                href="https://developer.hpe.com/slack-signup"
+                label="Slack"
                 target="_blank"
                 rel="noopener noreferrer"
               />
               <Anchor
                 align="start"
-                href="https://twitter.com/HPE_DevCom"
-                label="Twitter"
+                href="https://twitter.com/HPE_Developer"
+                label="X"
                 target="_blank"
                 rel="noopener noreferrer"
               />
               <Anchor
                 align="start"
-                href="https://www.youtube.com/playlist?list=PLtS6YX0YOX4f5TyRI7jUdjm7D9H4laNlF"
+                href="https://www.youtube.com/playlist?list=PLtS6YX0YOX4fWMwKbp9blyI1GLdXlbWjY"
                 label="YouTube"
                 target="_blank"
                 rel="noopener noreferrer"

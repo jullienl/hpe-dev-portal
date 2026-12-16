@@ -1,41 +1,41 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { graphql, navigate } from 'gatsby';
-import { Paragraph, Box } from 'grommet';
+import { Text } from 'grommet';
+import { LinkNext } from 'grommet-icons';
+import styled from 'styled-components';
 import {
-  BlogCard,
-  Layout,
-  SEO,
-  PageDescription,
-  FeaturedBlogCard,
-  SectionHeader,
-  ResponsiveGrid,
-  ButtonLink,
   BlogTabs,
+  FeaturedBlogsSection,
+  HeroCtaButton,
+  Layout,
+  ReusableHeroSection,
+  SEO,
 } from '../../components';
 import { useSiteMetadata } from '../../hooks/use-site-metadata';
 import { useLocalStorage } from '../../hooks/use-local-storage';
 
-const columns = {
-  small: 'auto',
-  medium: ['flex', 'flex'],
-  large: ['flex', 'flex', 'flex', 'flex'],
-  xlarge: ['flex', 'flex', 'flex', 'flex'],
-};
+const ListingSection = styled.section`
+  background: #f7f7f7;
+  padding: 64px max(24px, 8.33%, calc((100% - 1600px) / 2)) 96px;
+
+  @media (max-width: 768px) {
+    padding: 40px 32px 64px;
+  }
+`;
 
 function Blog({ data, location }) {
   const featuredposts = data.featuredblogs.edges;
   const siteMetadata = useSiteMetadata();
   const siteTitle = siteMetadata.title;
   /* eslint-disable no-unused-vars */
-  const [index, setIndex] = useState(0);
   const [blogPosition, setBlogPosition] = useLocalStorage('blogPosition');
-  /* eslint-disable no-unused-vars */
+  /* eslint-enable no-unused-vars */
+  const [isActiveTab, setIsActiveTab] = useState(false);
 
   useEffect(() => {
     if (location.state && location.state.isBlogHeaderClicked) {
       navigate('/blog', { replace: true });
-      setIndex(0);
       localStorage.removeItem('blogPosition');
       localStorage.removeItem('blogData');
       localStorage.removeItem('activeBlogTab');
@@ -43,6 +43,9 @@ function Blog({ data, location }) {
   }, [location]);
 
   useEffect(() => {
+    const queryParams = new URLSearchParams(window.location.search);
+    const activeTab = queryParams.get('activeTab');
+    if (activeTab) setIsActiveTab(true);
     const scrollPosition = blogPosition;
 
     if (scrollPosition) {
@@ -54,45 +57,62 @@ function Blog({ data, location }) {
         });
       }, 100);
     }
-  }, [blogPosition]);
+  }, [blogPosition, isActiveTab]);
 
   return (
-    <Layout title={siteTitle}>
+    <Layout title={siteTitle} fullWidth>
       <SEO title="Blog" />
-      <PageDescription
-        image="/img/blogs/blogs.svg"
+      <ReusableHeroSection
+        image="/img/blogs/blog-hero-bg.jpg"
         title="Blog"
-        alt="blog page logo"
+        alt="blog page background"
+        backgroundPosition="50% 33%"
+        showRightMidGradient
+        height="auto"
       >
-        <Paragraph size="large">
-          Sharing expertise is a great way to move technology forward.Browse
+        <Text size="large">
+          Sharing expertise is a great way to move technology forward. Browse
           through our library of tutorials and articles to learn new ways to do
-          things.Or, click on the Get Started button to write your own!
-        </Paragraph>
-        <Box wrap align="start">
-          <ButtonLink primary label="Get Started" to="/contribute" />
-        </Box>
-      </PageDescription>
-      {featuredposts && featuredposts.length > 0 && (
-        <SectionHeader title="Featured Blogs">
-          <FeaturedBlogCard
-            key={featuredposts[0].node.id}
-            node={featuredposts[0].node}
-            margin="medium"
-          />
-          <ResponsiveGrid rows={{}} columns={columns}>
-            {featuredposts.map(
-              ({ node }, i) =>
-                node.fields.slug !== '/' &&
-                i > 0 && <BlogCard key={node.id} node={node} />,
-            )}
-          </ResponsiveGrid>
-        </SectionHeader>
+          things. Or, click on the Get Started button to write your own!
+        </Text>
+        <HeroCtaButton
+          to="/contribute"
+          label={
+            <Text
+              size="20px"
+              weight={500}
+              color="#292d3a"
+              style={{ lineHeight: '24px', whiteSpace: 'nowrap' }}
+            >
+              Get Started
+            </Text>
+          }
+          icon={<LinkNext color="#292d3a" size="24px" />}
+          reverse
+          plain={false}
+          round="full"
+          pad={{ horizontal: '36px', vertical: '20px' }}
+          gap="12px"
+          alignSelf="start"
+          margin={{ top: 'medium' }}
+        />
+      </ReusableHeroSection>
+      {featuredposts && featuredposts.length > 0 && !isActiveTab && (
+        <FeaturedBlogsSection blogs={featuredposts} />
       )}
-      <BlogTabs data={data} columns={columns} />
+      <ListingSection>
+        <BlogTabs data={data} />
+      </ListingSection>
     </Layout>
   );
 }
+
+const paginatedPagePropType = PropTypes.shape({
+  nodes: PropTypes.arrayOf(PropTypes.shape({})),
+  hasNextPage: PropTypes.bool,
+});
+
+const countPropType = PropTypes.shape({ totalCount: PropTypes.number });
 
 Blog.propTypes = {
   data: PropTypes.shape({
@@ -119,6 +139,18 @@ Blog.propTypes = {
         }).isRequired,
       ).isRequired,
     }).isRequired,
+    allBlogs: paginatedPagePropType,
+    greenlakeBlogs: paginatedPagePropType,
+    aiBlogs: paginatedPagePropType,
+    openSourceBlogs: paginatedPagePropType,
+    featuredBlogs: paginatedPagePropType,
+    othersBlogs: paginatedPagePropType,
+    allBlogsCount: countPropType,
+    greenlakeBlogsCount: countPropType,
+    aiBlogsCount: countPropType,
+    openSourceBlogsCount: countPropType,
+    featuredBlogsCount: countPropType,
+    othersBlogsCount: countPropType,
   }).isRequired,
   location: PropTypes.shape({
     state: PropTypes.shape({
@@ -136,11 +168,11 @@ export const pageQuery = graphql`
         fields: { sourceInstanceName: { eq: "blog" } }
         frontmatter: {
           featuredBlog: { eq: true }
-          priority: { lte: 5, gte: 1 }
+          priority: { lte: 10, gte: 1 }
           disable: { ne: true }
         }
       }
-      sort: { fields: [frontmatter___priority], order: ASC }
+      sort: { frontmatter: { priority: ASC } }
     ) {
       edges {
         node {
@@ -150,16 +182,19 @@ export const pageQuery = graphql`
             slug
             sourceInstanceName
           }
-          excerpt(format: MARKDOWN)
+          excerpt(pruneLength: 220)
           frontmatter {
             title
             date
+            description
             author
             tags
             authorimage
             thumbnailimage
             category
             disable
+            externalLink
+            featuredBlog
           }
         }
       }
@@ -167,9 +202,8 @@ export const pageQuery = graphql`
     allBlogsCount: allMarkdownRemark(
       filter: {
         fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { featuredBlog: { ne: true }, disable: { ne: true } }
+        frontmatter: { disable: { ne: true } }
       }
-      sort: { fields: [frontmatter___date], order: DESC }
     ) {
       totalCount
     }
@@ -186,319 +220,11 @@ export const pageQuery = graphql`
         id
       }
     }
-    projectDataMapBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "project-data-map" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    projectDataMapBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "project-data-map-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    ezmeralBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "hpe-ezmeral" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    ezmeralBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "ezmeral-blog-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    zertoBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "zerto" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    zertoBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "zerto-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    threeParBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { eq: "hpe-3par-and-primera" }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    threeParBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "3par-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    arubaBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "aruba" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    arubaBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "aruba-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    oneviewDashboardBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { eq: "hpe-oneview-global-dashboard" }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    oneviewDashboardBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "oneview-dashboard-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    iloBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: {
-            in: ["ilo", "Redfish", "ilorest", "iLOrest", "ilo-restful-api"]
-          }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    iloBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "ilo-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    dsccBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { eq: "data-services-cloud-console" }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    dsccBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "dscc-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    dataFabricBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { in: ["hpe-ezmeral-data-fabric", "MapR"] }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    dataFabricBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "data-fabric-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    alletraBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "hpe-alletra" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    alletraBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "alletra-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    nimbleBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { eq: "hpe-nimble-storage" }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    nimbleBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "nimble-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    oneviewBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "hpe-oneview" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    oneviewBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "oneview-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    simplivityBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "hpe-simplivity" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    simplivityBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "simplivity-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-
     greenlakeBlogsCount: allMarkdownRemark(
       filter: {
         fields: { sourceInstanceName: { eq: "blog" } }
         frontmatter: { tags: { eq: "hpe-greenlake" }, disable: { ne: true } }
       }
-      sort: { fields: [frontmatter___date], order: DESC }
     ) {
       totalCount
     }
@@ -515,159 +241,16 @@ export const pageQuery = graphql`
         id
       }
     }
-    kubeDirectorBlogsCount: allMarkdownRemark(
+    aiBlogsCount: allMarkdownRemark(
       filter: {
         fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "kubedirector" }, disable: { ne: true } }
+        frontmatter: { tags: { regex: "/^ai$/i" }, disable: { ne: true } }
       }
-      sort: { fields: [frontmatter___date], order: DESC }
     ) {
       totalCount
     }
-    kubeDirectorBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "kubedirector-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    spiffeBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { eq: "spiffe-and-spire-projects" }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-
-    spiffeBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "spiffe-blog-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    chapelBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "chapel" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    chapelBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "chapel-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-
-    grommetBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "grommet" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    grommetBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "grommet-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-    smartSimBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "smartsim" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    smartSimBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "smartsim-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-
-    deepLearningBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: {
-          tags: { eq: "deep-learning-cookbook" }
-          disable: { ne: true }
-        }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    deepLearningBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "deep-learning-posts" } }
-      index: { eq: 0 }
-    ) {
-      nodes
-      hasNextPage
-      nextPage {
-        id
-      }
-      collection {
-        id
-      }
-    }
-
-    determinedBlogsCount: allMarkdownRemark(
-      filter: {
-        fields: { sourceInstanceName: { eq: "blog" } }
-        frontmatter: { tags: { eq: "determined-ai" }, disable: { ne: true } }
-      }
-      sort: { fields: [frontmatter___date], order: DESC }
-    ) {
-      totalCount
-    }
-    determinedBlogs: paginatedCollectionPage(
-      collection: { name: { eq: "determined-ai-posts" } }
+    aiBlogs: paginatedCollectionPage(
+      collection: { name: { eq: "ai-posts" } }
       index: { eq: 0 }
     ) {
       nodes
@@ -684,12 +267,32 @@ export const pageQuery = graphql`
         fields: { sourceInstanceName: { eq: "blog" } }
         frontmatter: { tags: { eq: "opensource" }, disable: { ne: true } }
       }
-      sort: { fields: [frontmatter___date], order: DESC }
     ) {
       totalCount
     }
     openSourceBlogs: paginatedCollectionPage(
       collection: { name: { eq: "opensource-blog-posts" } }
+      index: { eq: 0 }
+    ) {
+      nodes
+      hasNextPage
+      nextPage {
+        id
+      }
+      collection {
+        id
+      }
+    }
+    featuredBlogsCount: allMarkdownRemark(
+      filter: {
+        fields: { sourceInstanceName: { eq: "blog" } }
+        frontmatter: { featuredBlog: { eq: true }, disable: { ne: true } }
+      }
+    ) {
+      totalCount
+    }
+    featuredBlogs: paginatedCollectionPage(
+      collection: { name: { eq: "featured-posts" } }
       index: { eq: 0 }
     ) {
       nodes
@@ -727,6 +330,8 @@ export const pageQuery = graphql`
               "spiffe-and-spire-projects"
               "hpe-ezmeral-data-fabric"
               "hpe-greenlake"
+              "ai"
+              "AI"
               "chapel"
               "grommet"
               "hpe-alletra"
@@ -738,11 +343,11 @@ export const pageQuery = graphql`
               "ilo"
               "data-services-cloud-console"
               "determined-ai"
+              "cray"
             ]
           }
         }
       }
-      sort: { fields: [frontmatter___date], order: DESC }
     ) {
       totalCount
     }

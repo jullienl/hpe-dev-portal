@@ -5,15 +5,33 @@ description: A sophisticated data fabric that enables you to run the right
   application at the right time in the right place on the right data.
 image: /img/platforms/EzmeralDataFabric.svg
 width: large
-priority: 5
-frontpage: true
-active: true
+priority: 2
+frontpage: false
+active: false
+date: 2024-11-05T11:31:31+01:00
+quickLinks:
+  - label: 'For Kubernetes'
+    url: 'https://scod.hpedev.io/welcome/index.html'
+  - label: 'Analytics'
+    url: '/platform/hpe-ezmeral-data-fabric/home/'
+  - label: 'B10000'
+    url: '/platform/hpe-alletra/home/'
+  - label: 'X10000'
+    url: '/platform/hpe-alletra-X10000/home/'
+  - label: 'SimpliVity'
+    url: '/platform/hpe-simplivity/home/'
+  - label: 'Nimble'
+    url: '/platform/hpe-nimble-storage/home/'
+  - label: '3PAR'
+    url: '/platform/hpe-3par-and-primera/home/'
+  - label: 'Zerto'
+    url: '/platform/zerto/home/'
 tags:
   - hpe-ezmeral-data-fabric
 ---
-HPE Ezmeral Data Fabric centralizes different data types across on-premises, multiple clouds, and edge deployments into a single logical data store.  It breaks down silos and stops the endless cycle of merging, remerging, and redeploying data silos into new silos. 
+HPE Ezmeral Data Fabric centralizes different data types across on-premises, multiple clouds, and edge deployments into a single logical data store.  It breaks down silos and stops the endless cycle of merging, remerging, and redeploying data silos into new silos.
 
-HPE Ezmeral Data Fabric allows data analysts, engineers, and scientists to deliver real-time and predictive models organizations can trust. Built-in industry-standard APIs, languages, and protocols increase productivity by preserving existing access mechanisms without low-value refactoring. 
+HPE Ezmeral Data Fabric allows data analysts, engineers, and scientists to deliver real-time and predictive models organizations can trust. Built-in industry-standard APIs, languages, and protocols increase productivity by preserving existing access mechanisms without low-value refactoring.
 
 Supports files, object, NoSQL databases, and streams
 
@@ -39,10 +57,6 @@ Supports files, object, NoSQL databases, and streams
 - - -
 
 ## Munch & Learn
-
-#### Great unification:  Building analytic pipelines with Apache Spark
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/TxZP_T9CC5Y" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
 #### What's a data fabric and how does it work?
 
@@ -70,14 +84,14 @@ To learn more about HPE Ezmeral Data Fabric File and Object Store, check out the
 
 ## Free On-Demand Training
 
-Learn for free with online courses that teach you how to build applications, secure, and administer HPE Ezmeral. Visit [HPE Ezmeral Learn On-Demand](https://learn.ezmeral.software.hpe.com/) to enroll.
+Learn for free with online courses that teach you how to build applications, secure, and administer HPE Ezmeral. Visit [HPE Ezmeral Learn On-Demand](https://learn.software.hpe.com/) to enroll.
 
-* [Big Data Essentials](https://learn.ezmeral.software.hpe.com/page/developer-essentials).  Challenges of modernizing the IT landscape is covered in these courses on big data, open source tools, Apache Spark, Data Fabric, Database, Event Streams and more.
-* [Artificial Intelligence & Machine Learning](https://learn.ezmeral.software.hpe.com/page/artificial-intelligence). Learn the basics of AI and ML, machine learning project planning, and preparing and implementing the ML pipeline.
-* [Zero Trust & Data Security](https://learn.ezmeral.software.hpe.com/page/security).  Courses outlining emerging data security threats, SPIFFE-SPIRE, what zero trust architecture is, and technical details of HPE Ezmeral Data Fabric
-* [Apache Spark & SQL Analytics](https://learn.ezmeral.software.hpe.com/page/analytics).  Intro courses covering Apache Spark 3 essentials, Spark and Kubernetes, Apache Drill, and SQL Analytics using Apache Drill.
-* [Kubernetes and Stateful Applications](https://learn.ezmeral.software.hpe.com/page/developer-essentials). What applications do, how Kubernetes works, plus access an HPE Workshop On-demand covering HPE Ezmeral Runtime.
-* [HPE Ezmeral Data Fabric](https://learn.ezmeral.software.hpe.com/page/data-fabric). Technical overview courses on HPE Ezmeral Data Fabric architecture and implementation, database essentials, and event streams pub-sub messaging.
+* [Big Data Essentials](https://learn.software.hpe.com/page/developer-essentials).  Challenges of modernizing the IT landscape is covered in these courses on big data, open source tools, Apache Spark, Data Fabric, Database, Event Streams and more.
+* [Artificial Intelligence & Machine Learning](https://learn.software.hpe.com/page/artificial-intelligence). Learn the basics of AI and ML, machine learning project planning, and preparing and implementing the ML pipeline.
+* [Zero Trust & Data Security](https://learn.software.hpe.com/page/security). Courses outlining emerging data security threats, SPIFFE-SPIRE, what zero trust architecture is, and technical details of HPE Ezmeral Data Fabric
+* [Apache Spark & SQL Analytics](https://learn.software.hpe.com/page/analytics). Intro courses covering Apache Spark 3 essentials, Spark and Kubernetes, Apache Drill, and SQL Analytics using Apache Drill.
+* [Kubernetes and Stateful Applications](https://learn.software.hpe.com/page/developer-essentials). What applications do, how Kubernetes works, plus access an HPE Workshop On-demand covering HPE Ezmeral Runtime.
+* [HPE Ezmeral Data Fabric](https://learn.software.hpe.com/page/data-fabric). Technical overview courses on HPE Ezmeral Data Fabric architecture and implementation, database essentials, and event streams pub-sub messaging.
 
 - - -
 

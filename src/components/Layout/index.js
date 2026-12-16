@@ -1,20 +1,47 @@
+import { Box, Grommet, Main } from 'grommet';
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Grommet, Box, Main } from 'grommet';
+import styled, { css } from 'styled-components';
 import theme from './theme';
 import './reset.css';
-import { Footer, Header } from '../index';
 
-const Layout = ({ children }) => {
+const PageMain = styled(Main)`
+  min-width: 0;
+
+  ${({ $fullWidth }) =>
+    !$fullWidth &&
+    css`
+      @media (max-width: 768px) {
+        padding-left: 32px;
+        padding-right: 32px;
+
+        & > * {
+          margin-left: 0;
+          margin-right: 0;
+          padding-left: 0;
+          padding-right: 0;
+        }
+      }
+    `}
+`;
+
+const Layout = ({ children, fullWidth = false }) => {
   return (
     <Grommet theme={theme}>
-      <Box direction="row" justify="center">
-        <Box basis="xxlarge" flex="shrink">
-          <Header />
-          <Main flex={false} fill={undefined} overflow="visible">
+      <Box direction="row" justify={fullWidth ? undefined : 'center'}>
+        <Box
+          basis={fullWidth ? undefined : 'xxlarge'}
+          flex="shrink"
+          fill={fullWidth ? 'horizontal' : undefined}
+        >
+          <PageMain
+            $fullWidth={fullWidth}
+            flex={false}
+            fill={undefined}
+            overflow="visible"
+          >
             {children}
-          </Main>
-          <Footer />
+          </PageMain>
         </Box>
       </Box>
     </Grommet>
@@ -23,6 +50,7 @@ const Layout = ({ children }) => {
 
 Layout.propTypes = {
   children: PropTypes.node.isRequired,
+  fullWidth: PropTypes.bool,
 };
 
 export default Layout;

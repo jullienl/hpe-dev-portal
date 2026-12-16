@@ -1,0 +1,18 @@
+---
+title: "From Provisioning to Observability with HPE CloudOps Software – Advanced"
+dateStart: 2026-09-30T16:00:15.207Z
+dateEnd: 2026-09-30T17:00:15.214Z
+category: Meetup
+tags:
+- opsramp
+- morpheus
+- observability
+- hpe-cloudops
+image: /img/events/events5.jpg
+link: https://youtu.be/joJQ3i_3i4A
+width: large
+---
+09/30/2026
+
+Explore HPE CloudOps Software – advanced and discover how integrated provisioning and observability can simplify private cloud operations. Learn how teams can automate infrastructure deployment, improve operational visibility, and accelerate troubleshooting through a unified cloud operations experience.
+This session includes an overview of core capabilities, practical use cases, and demonstrations showing how CloudOps Advanced helps organizations modernize private cloud management.

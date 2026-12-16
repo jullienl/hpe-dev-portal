@@ -7,7 +7,11 @@ image: /img/platforms/simplivity-logo.svg
 width: medium
 priority: 18
 frontpage: true
+date: 2022-06-24T17:01:59+02:00
 active: true
+quickLinks:
+  - label: 'Back to HPE Storage'
+    url: '/platform/hpe-storage/home/'
 tags:
   - hpe-simplivity
 ---
@@ -141,10 +145,5 @@ Learn how to host and administer any Citrix service on HPE SimpliVity
 ### [Go SDK ![](Github)](https://github.com/HewlettPackard/simplivity-go)
 
 ### [Ansible Library ![](Github)](https://github.com/HewlettPackard/simplivity-ansible)
+
 - [Download the library from GitHub](https://github.com/HewlettPackard/simplivity-ansible/releases/tag/v1.0.0)
-
-
-
-
-
-

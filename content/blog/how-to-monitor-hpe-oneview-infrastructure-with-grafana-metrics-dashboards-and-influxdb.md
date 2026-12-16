@@ -4,6 +4,11 @@ title: How to monitor HPE OneView infrastructure with Grafana Metrics Dashboards
 date: 2022-10-12T10:00:35.115Z
 author: Lionel Jullien
 authorimage: /img/small-size-id.jpg
+tags:
+  - hpe-oneview
+  - grafana
+  - influxdb
+  - cloud-architect
 ---
 <style>ul li{ font-size:26px;padding-bottom: 0.5em;}</style>
 <style> i{ color:grey;font-family:'Courier New';font-size:22px; } </style>
@@ -91,7 +96,7 @@ Cons:
 By default, all security features are disabled in InfluxDB, so it is recommended to set up authentication by creating an *admin* user.
 
 To launch the influx command line interface (CLI), type:  
-\> `influx`
+\> <i>influx</i>
   
 Then create a user with an authentication password:  
 \> <i>*CREATE USER admin WITH PASSWORD 'P@ssw0rd' WITH ALL PRIVILEGES*</i>

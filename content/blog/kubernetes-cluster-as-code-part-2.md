@@ -7,7 +7,14 @@ tags:
   - hpe-greenlake
   - devops
   - terraform
-  - open source
+  - opensource
+  - hpe-greenlake-for-private-cloud-enterprise
+  - developer
+  - hpe-greenlake-for-private-cloud-enterprise-containers
+  - containers-service
+  - devops
+  - sre
+  - site-reliability-engineer
 ---
 ## Getting started
 
@@ -93,7 +100,7 @@ resource "helm_release" "prometheus-stack" {
    name = "prometheus-stack"
    repository = "https://prometheus-community.github.io/helm-charts"
    chart = "kube-prometheus-stack"
- 
+   version = "36.0.2"
    namespace = "test-namespace"
  
    set {

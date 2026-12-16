@@ -1,142 +1,53 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { graphql, navigate } from 'gatsby';
-import {
-  Box,
-  Button,
-  Card as GrommetCard,
-  CardHeader,
-  Grid,
-  Heading,
-  Image,
-  Paragraph,
-  Text,
-} from 'grommet';
-import { LinkNext } from 'grommet-icons';
+import { graphql } from 'gatsby';
+import { Box, Button, Heading, Image, Text } from 'grommet';
 
 import { Layout, SEO, Card, TitleMarkdown, ButtonLink } from '../../components';
-
-const OpenSourceCard = ({ children }) => (
-  <Box pad={{ horizontal: 'large', bottom: 'large' }}>
-    <GrommetCard elevation="medium" fill="horizontal">
-      <CardHeader pad={{ horizontal: 'large', vertical: 'medium' }}>
-        <Heading level={2} margin="none">
-          Featured Open Source Projects
-        </Heading>
-        <ButtonLink icon={<LinkNext color="green" />} to="/opensource" />
-      </CardHeader>
-      <Grid
-        columns="small"
-        gap="large"
-        pad={{ horizontal: 'large', bottom: 'large' }}
-      >
-        {children}
-      </Grid>
-    </GrommetCard>
-  </Box>
-);
-
-OpenSourceCard.propTypes = {
-  children: PropTypes.node,
-};
-
-const Project = ({ title, description, link }) => (
-  <Box
-    align="start"
-    gap="medium"
-    /* eslint-disable */
-    onClick={
-      link && link.match(/^\//g)
-        ? () => navigate(link)
-        : link
-        ? () => window.open(link)
-        : undefined
-    }
-  >
-    {/* <Box flex={false} height="xsmall" width="xsmall">
-      <Image src={image} fit="contain" alt="opensource project logo" />
-    </Box> */}
-    <Box>
-      <Text size="large" weight="bold">
-        {title}
-      </Text>
-      <Paragraph truncate margin="none" size="large">
-        {description && description.length > 115
-          ? description.substring(0, 115) + '...'
-          : description}
-      </Paragraph>
-    </Box>
-  </Box>
-);
-
-Project.propTypes = {
-  image: PropTypes.string,
-  title: PropTypes.string,
-  description: PropTypes.string,
-  link: PropTypes.string,
-};
+import DeveloperStoriesSection from '../../components/DeveloperStoriesSection';
+import WorkshopsOnDemandSection from '../../components/WorkshopsOnDemandSection';
+import OpenSourceSection from '../../components/OpenSourceSection';
+import HeroBannerSection from '../../components/HeroBannerSection';
+import FeaturedTopicsSection from '../../components/FeaturedTopicsSection';
+import WhatsNewSection from '../../components/WhatsNewSection';
+import ComingEventsSection from '../../components/ComingEventsSection';
+import CommunityCardsSection from '../../components/CommunityCardsSection';
 
 const Home = ({ data }) => {
-  const { title, image } = data.markdownRemark.frontmatter;
   const siteTitle = data.site.siteMetadata.title;
+  const title = data.markdownRemark?.frontmatter?.title || siteTitle;
 
   const panels = data.home.edges;
-
   const projects = data.opensource.edges;
+  const latestPlatforms = data.latestPlatforms.edges;
+  const events = data.events.edges;
+  const latestBlogs = data.latestBlogs.edges;
+  const latestNewsletter = data.latestNewsletter.edges;
+  const featuredCards = data.featuredCards ? data.featuredCards.edges : [];
 
   return (
-    <Layout title={siteTitle}>
+    <Layout title={siteTitle} fullWidth>
       <SEO title={title} />
-      <Box direction="row-responsive" pad="xlarge" gap="xlarge" align="center">
-        <Box>
-          <TitleMarkdown>{data.markdownRemark.rawMarkdownBody}</TitleMarkdown>
-          <Button
-            label="Join the Community"
-            primary
-            reverse
-            icon={<Image src="/img/home/hpe-element.png" />}
-            href="/community"
-            style={{
-              backgroundColor: '#01A982',
-              borderRadius: '100px',
-              color: '#ffffff',
-              width: 300,
-            }}
-          />
-        </Box>
-        <Box align="center">
-          {image && <Image src={image} alt="hpedev logo" />}
-        </Box>
+      <HeroBannerSection />
+      <Box width="100%" style={{ maxWidth: '1920px', margin: '0 auto' }}>
+        <FeaturedTopicsSection cards={featuredCards} />
       </Box>
-      <Box flex={false} direction="row-responsive" wrap margin="medium">
-        {panels &&
-          panels.map(({ node }) => (
-            <Card
-              key={node.id}
-              category={node.frontmatter.category}
-              width={node.frontmatter.width}
-              content={node.rawMarkdownBody}
-              link={node.frontmatter.link}
-              image={node.frontmatter.image}
-              imageScale={node.frontmatter.imageScale}
-              reverse={node.frontmatter.reverse}
-              title={node.frontmatter.title}
-              author={node.frontmatter.author}
-            />
-          ))}
+      <WhatsNewSection
+        platforms={latestPlatforms}
+        newsletters={latestNewsletter}
+        events={events}
+      />
+      <Box width="100%" style={{ maxWidth: '1920px', margin: '0 auto' }}>
+        <ComingEventsSection events={events} />
       </Box>
-      <OpenSourceCard>
-        {projects &&
-          projects.map(({ node }) => (
-            <Project
-              key={node.id}
-              image={node.frontmatter.image}
-              title={node.frontmatter.title}
-              description={node.frontmatter.description}
-              link={node.frontmatter.link}
-            />
-          ))}
-      </OpenSourceCard>
+      <DeveloperStoriesSection blogs={latestBlogs} />
+      <Box width="100%" style={{ maxWidth: '1920px', margin: '0 auto' }}>
+        <WorkshopsOnDemandSection />
+      </Box>
+      <OpenSourceSection projects={projects} />
+      <Box width="100%" style={{ maxWidth: '1920px', margin: '0 auto' }}>
+        <CommunityCardsSection />
+      </Box>
     </Layout>
   );
 };
@@ -168,11 +79,24 @@ Home.propTypes = {
               link: PropTypes.string,
               priority: PropTypes.number,
               reverse: PropTypes.bool,
+              active: PropTypes.bool,
             }),
           }),
           rawMarkdownBody: PropTypes.string,
         }),
       ),
+    }),
+    latestPlatforms: PropTypes.shape({
+      edges: PropTypes.arrayOf(PropTypes.shape({})),
+    }),
+    latestNewsletter: PropTypes.shape({
+      edges: PropTypes.arrayOf(PropTypes.shape({})),
+    }),
+    events: PropTypes.shape({
+      edges: PropTypes.arrayOf(PropTypes.shape({})),
+    }),
+    latestBlogs: PropTypes.shape({
+      edges: PropTypes.arrayOf(PropTypes.shape({})),
     }),
     opensource: PropTypes.shape({
       edges: PropTypes.arrayOf(
@@ -184,9 +108,33 @@ Home.propTypes = {
               category: PropTypes.string,
               description: PropTypes.string,
               image: PropTypes.string,
+              Featured: PropTypes.bool,
             }),
           }),
           rawMarkdownBody: PropTypes.string,
+        }),
+      ),
+    }),
+    featuredCards: PropTypes.shape({
+      edges: PropTypes.arrayOf(
+        PropTypes.shape({
+          node: PropTypes.shape({
+            id: PropTypes.string,
+            frontmatter: PropTypes.shape({
+              eyebrow: PropTypes.string,
+              title: PropTypes.string,
+              description: PropTypes.string,
+              cta: PropTypes.string,
+              href: PropTypes.string,
+              icon: PropTypes.string,
+              bgImage: PropTypes.string,
+              bgColor: PropTypes.string,
+              overlay: PropTypes.string,
+              isDark: PropTypes.bool,
+              priority: PropTypes.number,
+              active: PropTypes.bool,
+            }),
+          }),
         }),
       ),
     }),
@@ -202,7 +150,7 @@ export const pageQuery = graphql`
         title
       }
     }
-    markdownRemark(fields: { slug: { eq: "/" } }) {
+    markdownRemark(fields: { sourceInstanceName: { eq: "home" } }) {
       excerpt
       frontmatter {
         title
@@ -211,8 +159,11 @@ export const pageQuery = graphql`
       rawMarkdownBody
     }
     home: allMarkdownRemark(
-      filter: { fields: { sourceInstanceName: { eq: "homepanels" } } }
-      sort: { fields: [frontmatter___priority] }
+      filter: {
+        fields: { sourceInstanceName: { eq: "homepanels" } }
+        frontmatter: { active: { eq: true } }
+      }
+      sort: { frontmatter: { priority: ASC } }
     ) {
       edges {
         node {
@@ -226,17 +177,103 @@ export const pageQuery = graphql`
             title
             author
             reverse
+            active
           }
           rawMarkdownBody
+        }
+      }
+    }
+    latestPlatforms: allMarkdownRemark(
+      filter: {
+        fields: { sourceInstanceName: { eq: "platform" } }
+        frontmatter: { active: { eq: true } }
+      }
+      sort: { frontmatter: { date: DESC } }
+      limit: 2
+    ) {
+      edges {
+        node {
+          fields {
+            slug
+          }
+          frontmatter {
+            title
+            description
+            image
+            date
+          }
+        }
+      }
+    }
+    events: allMarkdownRemark(
+      filter: { fields: { sourceInstanceName: { eq: "event" } } }
+      sort: { frontmatter: { dateStart: DESC } }
+      limit: 12
+    ) {
+      edges {
+        node {
+          fields {
+            slug
+          }
+          excerpt
+          frontmatter {
+            title
+            dateStart
+            dateEnd
+            category
+            image
+            link
+          }
+        }
+      }
+    }
+    latestNewsletter: allMarkdownRemark(
+      filter: { fields: { sourceInstanceName: { eq: "newsletter" } } }
+      sort: { frontmatter: { date: DESC } }
+      limit: 1
+    ) {
+      edges {
+        node {
+          frontmatter {
+            title
+            date
+            link
+            description
+          }
+        }
+      }
+    }
+    latestBlogs: allMarkdownRemark(
+      filter: {
+        fields: { sourceInstanceName: { eq: "blog" } }
+        frontmatter: { disable: { ne: true } }
+      }
+      sort: { frontmatter: { date: DESC } }
+      limit: 8
+    ) {
+      edges {
+        node {
+          fields {
+            slug
+          }
+          excerpt
+          frontmatter {
+            title
+            date
+            author
+            authorimage
+            thumbnailimage
+            externalLink
+          }
         }
       }
     }
     opensource: allMarkdownRemark(
       filter: {
         fields: { sourceInstanceName: { eq: "opensource" } }
-        frontmatter: { Featured: { eq: true } }
+        frontmatter: { active: { eq: true }, Featured: { eq: true } }
       }
-      sort: { fields: [frontmatter___priority] }
+      sort: { frontmatter: { priority: ASC } }
     ) {
       edges {
         node {
@@ -252,9 +289,39 @@ export const pageQuery = graphql`
             category
             description
             image
+            github
             frontpage
+            Featured
             priority
             link
+          }
+        }
+      }
+    }
+    featuredCards: allMarkdownRemark(
+      filter: {
+        fields: { sourceInstanceName: { eq: "featuredcards" } }
+        frontmatter: { active: { eq: true } }
+      }
+      sort: { frontmatter: { priority: ASC } }
+      limit: 4
+    ) {
+      edges {
+        node {
+          id
+          frontmatter {
+            eyebrow
+            title
+            description
+            cta
+            href
+            icon
+            bgImage
+            bgColor
+            overlay
+            isDark
+            priority
+            active
           }
         }
       }

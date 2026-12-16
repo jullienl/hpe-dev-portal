@@ -7,6 +7,17 @@ width: large
 priority: 8
 frontpage: true
 active: false
+date: 2020-12-05T11:31:31+01:00
+section: opensource
+quickLinks:
+  - label: Components
+    url: 'https://v2.grommet.io/components'
+  - label: GitHub
+    url: 'https://github.com/grommet/grommet'
+  - label: Storybook
+    url: 'https://storybook.grommet.io/'
+  - label: Docs
+    url: '#build-awesome-apps-with-grommet'
 tags:
   - Grommet
 ---
@@ -14,12 +25,12 @@ tags:
 
 [Grommet](https://v2.grommet.io/) helps you create responsive and accessible mobile-first projects for the web with an [easy-to-use](https://v2.grommet.io/components), [react](https://reactjs.org/)-based component library that is part design system and part development framework.
 
-Grommet is used by developers and designers alike to build both enterprise-class and consumer-grade applications that can be used in web, desktop, and mobile-friendly formats. It underpins many of HPE’s software-defined platforms, like [HPE OneView](https://www.hpe.com/us/en/integrated-systems/software.html), [HPE Nimble storage](https://developer.hpe.com/platform/nimble-storage/home), [HPE SimpliVity](https://www.hpe.com/us/en/integrated-systems/simplivity.html), and [HPE Composable Fabric](https://www.hpe.com/us/en/integrated-systems/composable-fabric.html).
+Grommet is used by developers and designers alike to build both enterprise-class and consumer-grade applications that can be used in web, desktop, and mobile-friendly formats. It underpins many of HPE’s products such as [HPE GreenLake edge-to-cloud platform](https://developer.hpe.com/greenlake/hpe-greenlake-platform/home/).
 
 * [View Grommet Components](https://v2.grommet.io/components)
 * [Join the conversation on Slack](https://grommet.slack.com/)
 
-[Join HPE and the active Grommet Community on GitHub ![](Github)](https://github.com/grommet/grommet) 
+[Join HPE and the active Grommet Community on GitHub ![](Github)](https://github.com/grommet/grommet)
 
 - - -
 
@@ -55,6 +66,7 @@ Take advantage of our free, Jupyter-Notebook based Workshops-on-Demand available
 <div class="w3-container w3-center w3-margin-bottom">
   <a href="/hackshack/workshops"><button type="button" class="button">Try now!</button></a>
 </div>
+
 - - -
 
 ## Any questions on Grommet?

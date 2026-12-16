@@ -111,8 +111,10 @@ export const pageQuery = graphql`
     }
     allMarkdownRemark(
       limit: 2000
-      sort: { fields: [frontmatter___date], order: DESC }
-      filter: { frontmatter: { tags: { regex: $tagRE } } }
+      sort: {frontmatter: {date: DESC}}
+      filter: {
+        frontmatter: { tags: { regex: $tagRE }, disable: { ne: true } }
+      }
     ) {
       totalCount
       edges {
@@ -125,6 +127,7 @@ export const pageQuery = graphql`
             title
             author
             date
+            externalLink
             authorimage
           }
           excerpt
